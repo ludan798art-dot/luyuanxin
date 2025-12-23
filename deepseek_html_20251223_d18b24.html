@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>发布房源 - Wellcee</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3C6E71;
+            --primary-light: rgba(60, 110, 113, 0.1);
+            --accent-color: #90BE6D;
+            --warning-color: #FF9F1C;
+            --danger-color: #FF6B6B;
+            --bg-color: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --border-color: #E2E8F0;
+            --text-primary: #2D3748;
+            --text-secondary: #718096;
+            --text-light: #A0AEC0;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 头部导航 */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #2c5659 100%);
+            color: white;
+            padding: 16px 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            flex: 1;
+            margin: 0 12px;
+        }
+
+        .save-draft {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 8px 16px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .save-draft:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* 主内容区域 - 瀑布流布局 */
+        .main-content {
+            padding: 20px 16px 100px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* 卡片设计 */
+        .form-section {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 24px 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .form-section:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title i {
+            color: var(--primary-color);
+        }
+
+        .optional-badge {
+            background: var(--primary-light);
+            color: var(--primary-color);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* 用户信息卡片 */
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: var(--radius-lg);
+            color: white;
+            margin-bottom: 24px;
+        }
+
+        .user-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .user-info h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .user-details {
+            font-size: 13px;
+            opacity: 0.9;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 6px;
+        }
+
+        .user-tag {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        /* 语言标签 */
+        .language-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .language-tag {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .language-tag.selected {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .language-tag:hover {
+            border-color: var(--primary-color);
+        }
+
+        /* 出租类型选择 */
+        .rent-type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .rent-type-card {
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .rent-type-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .rent-type-card.selected {
+            border-color: var(--primary-color);
+            background: var(--primary-light);
+        }
+
+        .rent-type-card i {
+            font-size: 24px;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+        }
+
+        .rent-type-card h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .rent-type-card p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* 房源标签 */
+        .property-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .property-tag {
+            padding: 10px 20px;
+            background: var(--bg-color);
+            border: 2px solid var(--border-color);
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .property-tag.selected {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .property-tag:hover {
+            border-color: var(--primary-color);
+        }
+
+        /* 设施网格 */
+        .facilities-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 480px) {
+            .facilities-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .facility-item {
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .facility-item:hover {
+            border-color: var(--primary-color);
+        }
+
+        .facility-item.selected {
+            border-color: var(--primary-color);
+            background: var(--primary-light);
+        }
+
+        .facility-item i {
+            font-size: 20px;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .facility-item span {
+            font-size: 14px;
+            font-weight: 500;
+            display: block;
+        }
+
+        /* 基础信息输入 */
+        .basic-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-item {
+            margin-bottom: 24px;
+        }
+
+        .info-item.full-width {
+            grid-column: span 2;
+        }
+
+        .info-label {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .info-label .required {
+            color: var(--danger-color);
+            margin-left: 4px;
+        }
+
+        .info-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            color: var(--text-primary);
+            background: var(--card-bg);
+            transition: border-color 0.2s;
+        }
+
+        .info-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .info-input::placeholder {
+            color: var(--text-light);
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-wrapper::after {
+            content: '▼';
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            pointer-events: none;
+        }
+
+        /* 租期选择 */
+        .rent-period-selector {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .rent-period-btn {
+            flex: 1;
+            padding: 14px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            text-align: center;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .rent-period-btn.selected {
+            border-color: var(--primary-color);
+            background: var(--primary-light);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .rent-period-btn:hover {
+            border-color: var(--primary-color);
+        }
+
+        /* 照片上传区域 */
+        .photo-upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 40px 20px;
+            text-align: center;
+            margin-top: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .photo-upload-area:hover {
+            border-color: var(--primary-color);
+            background: var(--primary-light);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .upload-text {
+            font-size: 16px;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* 照片预览 */
+        .photos-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .photo-item {
+            position: relative;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            aspect-ratio: 1;
+        }
+
+        .photo-item.cover::before {
+            content: '封面';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: var(--primary-color);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-remove {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        /* 文本区域 */
+        .textarea-field {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            color: var(--text-primary);
+            background: var(--card-bg);
+            resize: vertical;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        .textarea-field:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .textarea-hint {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        /* 视频上传 */
+        .video-upload {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-top: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .video-upload:hover {
+            border-color: var(--primary-color);
+            background: var(--primary-light);
+        }
+
+        .video-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .video-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .video-info p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* 发布规则提示 */
+        .rules-notice {
+            background: var(--bg-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-top: 24px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .rules-notice i {
+            color: var(--warning-color);
+            margin-right: 8px;
+        }
+
+        .rules-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .rules-link:hover {
+            text-decoration: underline;
+        }
+
+        /* 底部发布栏 */
+        .publish-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            padding: 16px 20px;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            z-index: 100;
+        }
+
+        .publish-btn {
+            flex: 1;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 18px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .publish-btn:hover {
+            background: #2c5659;
+            transform: translateY(-2px);
+        }
+
+        .publish-btn:disabled {
+            background: var(--border-color);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .image-count {
+            background: var(--primary-light);
+            color: var(--primary-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* 数字选择器 */
+        .number-selector {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .number-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .number-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .number-btn:disabled {
+            border-color: var(--border-color);
+            color: var(--text-light);
+            cursor: not-allowed;
+        }
+
+        .number-display {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            min-width: 40px;
+            text-align: center;
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 480px) {
+            .header {
+                padding: 12px 16px;
+            }
+            
+            .main-content {
+                padding: 16px 12px 100px;
+            }
+            
+            .form-section {
+                padding: 20px 16px;
+            }
+            
+            .basic-info-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            
+            .info-item.full-width {
+                grid-column: span 1;
+            }
+            
+            .rent-type-selector {
+                grid-template-columns: 1fr;
+            }
+            
+            .publish-bar {
+                padding: 12px 16px;
+            }
+        }
+
+        /* 隐藏的文件输入 */
+        .file-input {
+            display: none;
+        }
+
+        /* 加载指示器 */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 加载指示器 -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- 头部导航 -->
+    <div class="header">
+        <div class="header-content">
+            <button class="back-btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="header-title">发布房源</div>
+            <button class="save-draft" onclick="saveDraft()">存草稿</button>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="main-content">
+        <!-- 用户信息 -->
+        <div class="user-card fade-in">
+            <div class="user-avatar">M</div>
+            <div class="user-info">
+                <h3>Mars</h3>
+                <div class="user-details">
+                    <span><i class="fas fa-briefcase"></i> 科学家</span>
+                    <span><i class="fas fa-venus-mars"></i> 科学的时候方式</span>
+                </div>
+                <div style="margin-top: 8px;">
+                    <span class="user-tag"><i class="fas fa-language"></i> 多语言</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 语言能力 -->
+        <div class="form-section fade-in">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="fas fa-language"></i>
+                    语言能力
+                </h3>
+                <span class="optional-badge">可选</span>
+            </div>
+            <div class="language-tags">
+                <span class="language-tag selected">中文</span>
+                <span class="language-tag">英文</span>
+                <span class="language-tag">日语</span>
+                <span class="language-tag">法文</span>
+                <span class="language-tag">俄文</span>
+                <span class="language-tag">西语</span>
+                <span class="language-tag">斯瓦希里语</span>
+            </div>
+        </div>
+
+        <!-- 出租类型 -->
+        <div class="form-section fade-in">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="fas fa-home"></i>
+                    出租类型
+                </h3>
+            </div>
+            <div class="rent-type-selector">
+                <div class="rent-type-card selected" onclick="selectRentType('whole')">
+                    <i class="fas fa-building"></i>
+                    <h4>整租</h4>
+                    <p>我要出租整套房子</p>
+                </div>
+                <div class="rent-type-card" onclick="selectRentType('shared')">
+                    <i class="fas fa-user-friends"></i>
+                    <h4>合租</h4>
+                    <p>只出租其中一个房间</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 基础信息 -->
+        <div class="form-section fade-in">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="fas fa-info-circle"></i>
+                    基础信息
+                </h3>
+            </div>
+            <div class="basic-info-grid">
+                <div class="info-item">
+                    <label class="info-label">
+                        卧室 <span class="required">*</span>
+                    </label>
+                    <div class="number-selector">
+                        <button class="number-btn" onclick="changeNumber('bedrooms', -1)">-</button>
+                        <div class="number-display" id="bedroomsCount">1</div>
+                        <button class="number-btn" onclick="changeNumber('bedrooms', 1)">+</button>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <label class="info-label">
+                        卫生间 <span class="required">*</span>
+                    </label>
+                    <div class="number-selector">
+                        <button class="number-btn" onclick="changeNumber('bathrooms', -1)">-</button>
+                        <div class="number-display" id="bathroomsCount">1</div>
+                        <button class="number-btn" onclick="changeNumber('bathrooms', 1)">+</button>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <label class="info-label">
+                        面积 (m²) <span class="required">*</span>
+                    </label>
+                    <input type="number" class="info-input" id="areaInput" placeholder="输入面积" min="1" max="1000">
+                </div>
+                
+                <div class="info-item">
+                    <label class="info-label">
+                        楼层 <span class="required">*</span>
+                    </label>
+                    <input type="text" class="info-input" id="floorInput" placeholder="如：中楼层/高楼层">
+                </div>
+                
+                <div class="info-item full-width">
+                    <label class="info-label">
+                        位置 <span class="required">*</span>
+                    </label>
+                    <div class="select-wrapper">
+                        <input type="text" class="info-input" id="locationInput" placeholder="城市，点击选择位置">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 租期选择 -->
+        <div class="form-section fade-in">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="fas fa-calendar-alt"></i>
+                    租期
+                </h3>
+            </div>
+            <div class="rent-period-selector">
+                <div class="rent-period-btn selected" onclick="selectRentPeriod('any')">租期不限</div>
+                <div class="rent-period-btn" onclick="selectRentPeriod('short')">短租</div>
+                <div class="rent-period-btn" onclick="selectRentPeriod('long')">长租</div>
+            </div>
+        </div>
+
+        <!-- 租金信息 -->
+        <div class="form-section fade-in">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="fas fa-yen-sign"></i>
+                    租金信息
+                </h3>
+            </div>
+            <div class="basic-info-grid">
+                <div class="info-item">
+                    <label class="info-label">
+                        月租金 <span class="required">*</span>
+                    </label>
+                    <div style="position: relative;">
+                        <input type="number" class="info-input" id="rentInput" placeholder="点击输入" min="0">
+                        <span style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--text-light);">RMB</span>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <label class="info-label">
+                        押金 <span class="required">*</span>
+                    </label>
+                    <div style="position: relative;">
+                        <input type="number" class="info-input" id="depositInput" placeholder="点击输入" min="0">
+                        <span style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--text-light);">RMB</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 房源标签 -->
+        <div class="form-section fade-in">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="fas fa-tags"></i>
+                    房源标签
+                </h3>
+                <span class="optional-badge">可选</span>
+            </div>
+            <div class="property-tags">
+                <span class="property-tag selected">温馨小窝</span>
+                <span class="property-tag">干净治愈</span>
+                <span class="property-tag">不限性别</span>
+                <span class="property-tag">市井烟火气</span>
+                <span class="property-tag">老友记</span>
+                <span class="property-tag">慢时光</span>
+                <span class="property-tag">LGBTQ友好</span>
+                <span class="property-tag">宠物友好</span>
+            </div>
+        </div>
+
+        <!-- 房屋设施 -->
+        <div class="form-section fade-in">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="fas fa-th-large"></i>
+                    房屋设施
+                </h3>
+                <span class="optional-badge">可选</span>
+            </div>
+            <div class="facilities-grid">
+                <div class="facility-item selected">
+                    <i class="fas fa-snowflake"></i>
+                    <span>空调</span>
+                </div>
+                <div class="facility-item selected">
+                    <i class="fas fa-tshirt"></i>
+                    <span>洗衣机</span>
+                </div>
+                <div class="facility-item selected">
+                    <i class="fas fa-shower"></i>
+                    <span>热水</span>
+                </div>
+                <div class="facility-item">
+                    <i class="fas fa-utensils"></i>
+                    <span>厨房</span>
+                </div>
+                <div class="facility-item">
+                    <i class="fas fa-bath"></i>
+                    <span>浴室</span>
+                </div>
+                <div class="facility-item selected">
+                    <i class="fas fa-wifi"></i>
+                    <span>Wifi</span>
+                </div>
+                <div class="facility-item">
+                    <i class="fas fa-couch"></i>
+                    <span>客厅</span>
+                </div>
+                <div class="facility-item">
+                    <i class="fas fa-elevator"></i>
+                    <span>电梯</span>
+                </div>
+                <div class="facility-item">
+                    <i class="fas fa-border-all"></i>
+                    <span>阳台</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 房间照片 -->
+        <div class="form-section fade-in">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="fas fa-camera"></i>
+                    房间照片
+                </h3>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+                *请确保上传照片清晰、真实，相同照片不能上传第二次
+            </p>
+            
+            <div class="photo-upload-area" onclick="triggerPhotoUpload()">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <div class="upload-text">点击上传照片 (3-20张)</div>
+                <div class="upload-hint">支持 JPG、PNG 格式</div>
+            </div>
+            <input type="file" class="file-input" id="photoInput" accept="image/*" multiple onchange="handlePhotoUpload()">
+            
+            <div class="photos-preview" id="photosPreview">
+                <!-- 照片预览会动态添加到这里 -->
+            </div>
+        </div>
+
+        <!-- 视频上传 -->
+        <div class="form-section fade-in">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="fas fa-video"></i>
+                    视频
+                </h3>
+                <span class="optional-badge">可选</span>
+            </div>
+            <div class="video-upload" onclick="triggerVideoUpload()">
+                <div class="video-icon">
+                    <i class="fas fa-plus"></i>
+                </div>
+                <div class="video-info">
+                    <h4>添加房源视频</h4>
+                    <p>不超过300秒，展示房源真实情况</p>
+                </div>
+            </div>
+            <input type="file" class="file-input" id="videoInput" accept="video/*" onchange="handleVideoUpload()">
+        </div>
+
+        <!-- 房源描述 -->
+        <div class="form-section fade-in">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="fas fa-align-left"></i>
+                    房源描述
+                </h3>
+            </div>
+            <textarea class="textarea-field" id="propertyDescription" placeholder="一分钱一分货，能配得上房源定价的描述你可得好好写～"></textarea>
+            <p class="textarea-hint">
+                建议描述：装修风格、家具家电、采光情况、周边配套、交通便利性等
+            </p>
+        </div>
+
+        <!-- 个人描述 -->
+        <div class="form-section fade-in">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="fas fa-user-edit"></i>
+                    个人描述
+                </h3>
+                <span class="optional-badge">可选</span>
+            </div>
+            <textarea class="textarea-field" id="personalDescription" placeholder="让你和你的房源在Wellcee脱颖而出！"></textarea>
+            <p class="textarea-hint">
+                介绍一下自己，让租客更了解房东，建立信任关系
+            </p>
+        </div>
+
+        <!-- 发布规则提示 -->
+        <div class="rules-notice fade-in">
+            <p>
+                <i class="fas fa-exclamation-circle"></i>
+                发布后图片将保存至相册。请确保房源信息真实准确，
+                遵守<a href="#" class="rules-link">《房源发布规则》</a>。
+            </p>
+        </div>
+    </div>
+
+    <!-- 底部发布栏 -->
+    <div class="publish-bar">
+        <div class="image-count" id="imageCount">0/3</div>
+        <button class="publish-btn" id="publishBtn" onclick="publishListing()" disabled>
+            <i class="fas fa-paper-plane"></i>
+            发布房源
+        </button>
+    </div>
+
+    <script>
+        // 全局数据
+        const formData = {
+            rentType: 'whole',
+            bedrooms: 1,
+            bathrooms: 1,
+            area: '',
+            floor: '',
+            location: '',
+            rentPeriod: 'any',
+            rent: '',
+            deposit: '',
+            tags: ['温馨小窝'],
+            facilities: ['空调', '洗衣机', '热水', 'Wifi'],
+            photos: [],
+            video: null,
+            propertyDescription: '',
+            personalDescription: '',
+            languages: ['中文']
+        };
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDraft();
+            updateUI();
+            setupEventListeners();
+        });
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 输入框实时更新
+            const inputs = ['areaInput', 'floorInput', 'locationInput', 'rentInput', 'depositInput', 
+                          'propertyDescription', 'personalDescription'];
+            inputs.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', function() {
+                        const field = id.replace('Input', '').replace('Description', '');
+                        formData[field] = this.value;
+                        saveDraft();
+                        validateForm();
+                    });
+                }
+            });
+
+            // 标签选择
+            document.querySelectorAll('.property-tag').forEach(tag => {
+                tag.addEventListener('click', function() {
+                    const tagText = this.textContent;
+                    const index = formData.tags.indexOf(tagText);
+                    
+                    if (index > -1) {
+                        formData.tags.splice(index, 1);
+                        this.classList.remove('selected');
+                    } else if (formData.tags.length < 5) {
+                        formData.tags.push(tagText);
+                        this.classList.add('selected');
+                    } else {
+                        alert('最多选择5个标签');
+                    }
+                    saveDraft();
+                });
+            });
+
+            // 设施选择
+            document.querySelectorAll('.facility-item').forEach(facility => {
+                facility.addEventListener('click', function() {
+                    const facilityName = this.querySelector('span').textContent;
+                    const index = formData.facilities.indexOf(facilityName);
+                    
+                    if (index > -1) {
+                        formData.facilities.splice(index, 1);
+                        this.classList.remove('selected');
+                    } else {
+                        formData.facilities.push(facilityName);
+                        this.classList.add('selected');
+                    }
+                    saveDraft();
+                });
+            });
+
+            // 语言选择
+            document.querySelectorAll('.language-tag').forEach(lang => {
+                lang.addEventListener('click', function() {
+                    const langText = this.textContent;
+                    const index = formData.languages.indexOf(langText);
+                    
+                    if (index > -1) {
+                        formData.languages.splice(index, 1);
+                        this.classList.remove('selected');
+                    } else {
+                        formData.languages.push(langText);
+                        this.classList.add('selected');
+                    }
+                    saveDraft();
+                });
+            });
+        }
+
+        // 选择出租类型
+        function selectRentType(type) {
+            formData.rentType = type;
+            document.querySelectorAll('.rent-type-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            saveDraft();
+        }
+
+        // 更改数字
+        function changeNumber(field, delta) {
+            if (field === 'bedrooms') {
+                formData.bedrooms = Math.max(1, formData.bedrooms + delta);
+                document.getElementById('bedroomsCount').textContent = formData.bedrooms;
+            } else if (field === 'bathrooms') {
+                formData.bathrooms = Math.max(1, formData.bathrooms + delta);
+                document.getElementById('bathroomsCount').textContent = formData.bathrooms;
+            }
+            saveDraft();
+        }
+
+        // 选择租期
+        function selectRentPeriod(period) {
+            formData.rentPeriod = period;
+            document.querySelectorAll('.rent-period-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            saveDraft();
+        }
+
+        // 触发照片上传
+        function triggerPhotoUpload() {
+            document.getElementById('photoInput').click();
+        }
+
+        // 处理照片上传
+        function handlePhotoUpload() {
+            const files = document.getElementById('photoInput').files;
+            if (files.length > 0) {
+                showLoading();
+                
+                // 模拟上传过程
+                setTimeout(() => {
+                    for (let i = 0; i < Math.min(files.length, 20 - formData.photos.length); i++) {
+                        const file = files[i];
+                        const reader = new FileReader();
+                        
+                        reader.onload = function(e) {
+                            formData.photos.push({
+                                url: e.target.result,
+                                isCover: formData.photos.length === 0
+                            });
+                            updatePhotoPreview();
+                            hideLoading();
+                        };
+                        
+                        reader.readAsDataURL(file);
+                    }
+                }, 1000);
+            }
+        }
+
+        // 更新照片预览
+        function updatePhotoPreview() {
+            const previewContainer = document.getElementById('photosPreview');
+            previewContainer.innerHTML = '';
+            
+            formData.photos.forEach((photo, index) => {
+                const photoItem = document.createElement('div');
+                photoItem.className = `photo-item ${photo.isCover ? 'cover' : ''}`;
+                photoItem.innerHTML = `
+                    <img src="${photo.url}" alt="房源照片 ${index + 1}">
+                    <div class="photo-remove" onclick="removePhoto(${index})">
+                        <i class="fas fa-times"></i>
+                    </div>
+                `;
+                photoItem.addEventListener('click', () => setPhotoAsCover(index));
+                previewContainer.appendChild(photoItem);
+            });
+            
+            // 更新照片计数
+            document.getElementById('imageCount').textContent = `${formData.photos.length}/3`;
+            validateForm();
+        }
+
+        // 移除照片
+        function removePhoto(index) {
+            event.stopPropagation();
+            formData.photos.splice(index, 1);
+            
+            // 如果移除了封面照片，设置第一张为封面
+            if (formData.photos.length > 0 && index === 0) {
+                formData.photos[0].isCover = true;
+            }
+            
+            updatePhotoPreview();
+            saveDraft();
+        }
+
+        // 设置封面照片
+        function setPhotoAsCover(index) {
+            formData.photos.forEach((photo, i) => {
+                photo.isCover = i === index;
+            });
+            updatePhotoPreview();
+            saveDraft();
+        }
+
+        // 触发视频上传
+        function triggerVideoUpload() {
+            document.getElementById('videoInput').click();
+        }
+
+        // 处理视频上传
+        function handleVideoUpload() {
+            const file = document.getElementById('videoInput').files[0];
+            if (file) {
+                if (file.size > 100 * 1024 * 1024) { // 100MB限制
+                    alert('视频文件大小不能超过100MB');
+                    return;
+                }
+                
+                showLoading();
+                
+                // 模拟上传过程
+                setTimeout(() => {
+                    formData.video = {
+                        name: file.name,
+                        size: (file.size / (1024 * 1024)).toFixed(1) + 'MB'
+                    };
+                    
+                    // 更新UI显示视频已上传
+                    const videoUpload = document.querySelector('.video-upload');
+                    videoUpload.innerHTML = `
+                        <div class="video-icon" style="background: var(--accent-color);">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="video-info">
+                            <h4>视频已上传</h4>
+                            <p>${formData.video.name} (${formData.video.size})</p>
+                        </div>
+                    `;
+                    
+                    hideLoading();
+                    saveDraft();
+                }, 1500);
+            }
+        }
+
+        // 验证表单
+        function validateForm() {
+            const requiredFields = ['area', 'floor', 'location', 'rent', 'deposit', 'propertyDescription'];
+            let isValid = true;
+            
+            // 检查必填字段
+            requiredFields.forEach(field => {
+                if (!formData[field] || formData[field].toString().trim() === '') {
+                    isValid = false;
+                }
+            });
+            
+            // 检查照片数量
+            if (formData.photos.length < 3) {
+                isValid = false;
+            }
+            
+            // 更新发布按钮状态
+            const publishBtn = document.getElementById('publishBtn');
+            publishBtn.disabled = !isValid;
+            
+            return isValid;
+        }
+
+        // 发布房源
+        function publishListing() {
+            if (!validateForm()) {
+                alert('请完成所有必填项，并上传至少3张照片');
+                return;
+            }
+            
+            showLoading();
+            
+            // 模拟发布过程
+            setTimeout(() => {
+                console.log('发布数据:', formData);
+                alert('房源发布成功！审核通过后将在平台展示。');
+                
+                // 清除草稿
+                localStorage.removeItem('wellcee_draft');
+                hideLoading();
+                
+                // 在实际应用中这里应该跳转到房源管理页面
+                // window.location.href = '/my/listings';
+            }, 2000);
+        }
+
+        // 保存草稿
+        function saveDraft() {
+            localStorage.setItem('wellcee_draft', JSON.stringify(formData));
+        }
+
+        // 加载草稿
+        function loadDraft() {
+            const saved = localStorage.getItem('wellcee_draft');
+            if (saved) {
+                try {
+                    Object.assign(formData, JSON.parse(saved));
+                    updateUI();
+                } catch (e) {
+                    console.error('加载草稿失败:', e);
+                }
+            }
+        }
+
+        // 更新UI
+        function updateUI() {
+            // 更新数字显示
+            document.getElementById('bedroomsCount').textContent = formData.bedrooms;
+            document.getElementById('bathroomsCount').textContent = formData.bathrooms;
+            
+            // 更新输入框
+            document.getElementById('areaInput').value = formData.area;
+            document.getElementById('floorInput').value = formData.floor;
+            document.getElementById('locationInput').value = formData.location;
+            document.getElementById('rentInput').value = formData.rent;
+            document.getElementById('depositInput').value = formData.deposit;
+            document.getElementById('propertyDescription').value = formData.propertyDescription;
+            document.getElementById('personalDescription').value = formData.personalDescription;
+            
+            // 更新照片预览
+            updatePhotoPreview();
+            
+            // 更新出租类型选择
+            document.querySelectorAll('.rent-type-card').forEach(card => {
+                card.classList.remove('selected');
+                if (card.querySelector('h4').textContent === (formData.rentType === 'whole' ? '整租' : '合租')) {
+                    card.classList.add('selected');
+                }
+            });
+            
+            // 更新租期选择
+            document.querySelectorAll('.rent-period-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                const periodMap = { any: '租期不限', short: '短租', long: '长租' };
+                if (btn.textContent === periodMap[formData.rentPeriod]) {
+                    btn.classList.add('selected');
+                }
+            });
+            
+            // 更新标签选择状态
+            document.querySelectorAll('.property-tag').forEach(tag => {
+                tag.classList.toggle('selected', formData.tags.includes(tag.textContent));
+            });
+            
+            // 更新设施选择状态
+            document.querySelectorAll('.facility-item').forEach(facility => {
+                const facilityName = facility.querySelector('span').textContent;
+                facility.classList.toggle('selected', formData.facilities.includes(facilityName));
+            });
+            
+            // 更新语言选择状态
+            document.querySelectorAll('.language-tag').forEach(lang => {
+                lang.classList.toggle('selected', formData.languages.includes(lang.textContent));
+            });
+            
+            validateForm();
+        }
+
+        // 显示/隐藏加载指示器
+        function showLoading() {
+            document.getElementById('loading').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        // 返回上一页
+        function goBack() {
+            if (confirm('确定要返回吗？已填写的内容将会保存为草稿。')) {
+                saveDraft();
+                window.history.back();
+            }
+        }
+
+        // 自动保存草稿（每10秒）
+        setInterval(saveDraft, 10000);
+    </script>
+</body>
+</html>
